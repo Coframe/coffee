@@ -20,6 +20,9 @@ MODEL_COST_PER_1K_TOKENS = {
     "gpt-4-32k-0613-completion": 0.12,
     "gpt-4-vision-preview-completion": 0.03,
     "gpt-4-1106-preview-completion": 0.03,
+    # GPT-5.6 Sol (standard tier): $5 / 1M input, $30 / 1M output
+    "gpt-5.6-sol": 0.005,
+    "gpt-5.6-sol-completion": 0.03,
     # GPT-3.5 input
     "gpt-3.5-turbo": 0.0015,
     "gpt-3.5-turbo-0301": 0.0015,
@@ -39,8 +42,17 @@ MODEL_COST_PER_1K_TOKENS = {
 }
 
 
+def _encoding_for(model):
+    try:
+        return tiktoken.encoding_for_model(model)
+    except KeyError:
+        # Older tiktoken releases don't know newer model names.
+        # GPT-4o and later models use o200k_base.
+        return tiktoken.get_encoding("o200k_base")
+
+
 def approximate_costs(fx_args, full_response):
-    encoding = tiktoken.encoding_for_model(fx_args["model"])
+    encoding = _encoding_for(fx_args["model"])
     input_tokens = 0
     for message in fx_args["messages"]:
         input_tokens += 3 + len(encoding.encode(message["content"]))

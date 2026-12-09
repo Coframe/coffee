@@ -80,7 +80,7 @@ class BaselineAgent:
         self.conversation_history = [{"role": "user", "content": prompt}]
 
         gpt_args = dict(
-            model="gpt-4-1106-preview",
+            model="gpt-5.6-sol",
             messages=self.conversation_history,
             response_format={"type": "text"},
             stream=True,
